@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 echo "this script has been depreciated"
 
 exit 0

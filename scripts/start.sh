@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 projectRoot="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Start Docker compose in background

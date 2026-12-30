@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 CPP_DIR="ra-engine"
 WEB_DIR="website"
 OUT_DIR="${WEB_DIR}"/src/wasm
