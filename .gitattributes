@@ -1,1 +1,2 @@
+# all bash scripts have lf endings instead of crlf endings
 *.sh text eol=lf
