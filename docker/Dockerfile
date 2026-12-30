@@ -6,7 +6,7 @@
 #   docker run --rm -p 8080:8080 rex
 
 ## Stage 1 - compile the C++ engine to WebAssembly
-# Must match .emscripten-version (build_wasm.sh checks it), as must ci.yml and cd.yml.
+# Must match .emscripten-version (build_wasm.sh checks it).
 # The output is architecture independent, so this stage can always run on amd64.
 FROM --platform=linux/amd64 emscripten/emsdk:7.0.0 AS wasm
 WORKDIR /app

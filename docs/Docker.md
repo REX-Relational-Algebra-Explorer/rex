@@ -27,11 +27,9 @@ Changes to the code are not picked up while the container is running. Stop it wi
 `bash scripts/build_wasm_docker.sh` rebuilds `website/src/wasm` using Emscripten from Docker, so you don't have to install it.
 
 ## Changing the Emscripten version
-Update all of these together. A build fails if its version doesn't match `.emscripten-version`.
+Update both of these together. The Docker build fails if they don't match. The GitHub workflows read `.emscripten-version`, so they need no changes.
 - `.emscripten-version`
 - `docker/Dockerfile`
-- `.github/workflows/ci.yml`
-- `.github/workflows/cd.yml`
 
 ### References
 * [Getting Started with Docker](https://docs.docker.com/learn/paths/get-started-with-docker-containers/)

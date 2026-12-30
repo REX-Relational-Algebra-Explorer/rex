@@ -5,40 +5,26 @@ on:
     branches:
       - prod
 
-# Lets GitHub Actions deploy to GitHub Pages
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# Allows newer deploys to supersede older in-flight ones
+# One deploy at a time. A running deploy finishes instead of being cut off halfway;
+# if several are waiting, only the newest one runs
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   cd-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Node.js v24
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: website/package-lock.json
-
-      # Installs Emscripten
-      - name: Install Emscripten
-        uses: emscripten-core/setup-emsdk@v15
-        with:
-          version: 7.0.0
-          actions-cache-folder: 'emsdk-cache'
-
-      - name: Run build scripts
-        run: bash scripts/build_app.sh
+      # Installs Node and Emscripten, then runs the build scripts
+      - name: Build
+        uses: ./.github/actions/build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -48,6 +34,11 @@ jobs:
   cd-deploy:
     needs: cd-build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Lets this job, and only this job, deploy to GitHub Pages
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
