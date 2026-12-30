@@ -4,9 +4,9 @@ name: Integration Process
 on:
   pull_request:
     branches:
-      - main
-      - prod
-  workflow_dispatch:
+      0: main
+
+  workflow_dispatch: null
 
 permissions:
   contents: read
@@ -33,13 +33,11 @@ jobs:
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: latest
+          version: 3.1.73
 
       # Runs build scripts
       - name: Run build scripts
-        run: |
-          bash scripts/cicd/build_wasm.sh
-          bash scripts/cicd/build_frontend.sh
+        run: bash scripts/build_app.sh
 
       # Saves the builds
       - name: Upload build outputs

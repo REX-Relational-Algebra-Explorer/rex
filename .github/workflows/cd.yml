@@ -36,9 +36,7 @@ jobs:
           version: latest
 
       - name: Run build scripts
-        run: |
-          bash scripts/cicd/build_wasm.sh
-          bash scripts/cicd/build_frontend.sh
+        run: bash scripts/build_app.sh
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

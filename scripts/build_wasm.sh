@@ -15,7 +15,7 @@ if [[ -z "${ARG}" ]]; then
 
 # if the user passed a complete path
 elif [[ "${ARG}" = /* ]]; then
-    OUT_DIR="${ROOT_DIR}/${ARG}"
+    OUT_DIR="${ARG}"
 
 # if the user passed just a directory (no slashes)
 else 
