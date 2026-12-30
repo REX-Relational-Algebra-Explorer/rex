@@ -4,9 +4,9 @@ name: Integration Process
 on:
   pull_request:
     branches:
-      0: main
+      - main
 
-  workflow_dispatch: null
+  workflow_dispatch:
 
 permissions:
   contents: read
