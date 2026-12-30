@@ -1,27 +1,36 @@
-# Docker:
-Our Docker implementation streamlines the development/deployment process by using a multi-stage build that compiles the frontend and backend into images in one container. This approach simplifies deployment and ensures that the final image is optimized for production. Updates to the codebase also immediately reflect on REX and in the container. Upon running, the machine's default web browser opens to the local instance of REX, and clicking the -> Local: link in the terminal manually opens the browser to the local instance of REX.
+# Docker
 
-## To build and run: `docker compose up --build`
-* Or use start scripts in /scripts 
+REX runs entirely in the browser, so the production image is just the built website served by nginx. It is built in stages, and only the finished static files end up in the final image.
 
-![Screenshot 2026-12-08 163747.png](../../../OneDrive/Pictures/Screenshots%201/Screenshot%202026-12-08%20163747.png)
-![Screenshot 2026-12-08 163830.png](../../../OneDrive/Pictures/Screenshots%201/Screenshot%202026-12-08%20163830.png)
+## To build and run
+From the root of the project:
+```
+bash scripts/run_docker.sh
+```
+Then open http://localhost:8080. To use a different port, pass it as an argument: `bash scripts/run_docker.sh 3000`.
 
-## Stages of the Docker build:
-**Stage 1:** Build frontend with Node/Vite
+Changes to the code are not picked up while the container is running. Stop it with Ctrl+C and run the script again, or use `npm run dev` in `website` while developing.
 
-**Stage 2:** Python FastAPI backend
+## Stages of the Docker build
+**Stage 1 (`wasm`):** Compile the C++ engine in `ra-engine` to WebAssembly with Emscripten
 
-**Stage 3:** Install build dependencies for numpy
+**Stage 2 (`web`):** Install the npm dependencies and build the website with Node/Vite
 
-**Stage 4:** Create non-privileged user
+**Stage 3 (`runtime`):** Serve the static files with nginx, as a non-root user on port 8080
 
-**Stage 5:** Install Python dependencies
+## Files
+- `docker/Dockerfile`: the stages above
+- `docker/nginx.conf`: compression and caching settings
+- `docker/Dockerfile.dockerignore`: the list of files the build is allowed to use. If the Dockerfile needs to copy something new, add it here too.
 
-**Stage 6:** Copy backend code
+## Building only the WASM files
+`bash scripts/build_wasm_docker.sh` rebuilds `website/src/wasm` using Emscripten from Docker, so you don't have to install it.
+
+## Changing the Emscripten version
+Update both of these together. The Docker build fails if they don't match. The GitHub workflows read `.emscripten-version`, so they need no changes.
+- `.emscripten-version`
+- `docker/Dockerfile`
 
 ### References
 * [Getting Started with Docker](https://docs.docker.com/learn/paths/get-started-with-docker-containers/)
-* [Docker Application Development Guide](https://docs.docker.com/c/dev/)
-* [Docker's Python guide](https://docs.docker.com/language/python/)
-* [Docker's getting started guide](https://docs.docker.com/get-started/)
+* [Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)

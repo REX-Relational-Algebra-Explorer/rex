@@ -24,16 +24,16 @@ The default, used for running the backend by itself, built with `make` and outpu
 When it is build like this it compiles to whatever the host machine is running and takes input in via STDIN.
 
 For using, run `./cppdb <TableName> <input.csv> (<TableName2> <input2.csv> ...)`, for example:
-- `./cppdb Test cpp-src/test.csv` 
-- `./cppdb R1 cpp-src/r1.csv R2 cpp-src/r2.csv`
+- `./cppdb Test ra-engine/test.csv` 
+- `./cppdb R1 ra-engine/r1.csv R2 ra-engine/r2.csv`
 
 ## Website
 
-Built with `make web`, used for building together with the front end.
+Built with `make web` (which runs `scripts/build_wasm.sh`), used for building together with the front end. The output goes to `website/src/wasm`.
 
-When this is enabled it is compiled to WASM using emscripten, so you need to have `em++` installed.
+When this is enabled it is compiled to WASM using emscripten, so you need to have `em++` installed. The build requires the version in `.emscripten-version`.
 
-It is designed for emsdk 6.0.13 (the latest at the time of writing).
+To build it without installing emscripten, use Docker: `bash scripts/build_wasm_docker.sh`
 
 # Organization
 
