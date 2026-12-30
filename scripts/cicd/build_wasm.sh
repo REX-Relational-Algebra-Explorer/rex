@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# exits if something fails
-set -e
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT_DIR="$(cd -- "${SCRIPT_DIR}/../.." && pwd -P)"
 
 # declare directory paths
-CPP_DIR="ra-engine"
-WEB_DIR="website"
+CPP_DIR="${ROOT_DIR}/ra-engine"
+WEB_DIR="${ROOT_DIR}/website"
 OUT_DIR="${WEB_DIR}/src/wasm"
 
 # check if the output directory exists

@@ -1,13 +1,11 @@
-# Ignore Python bytecode files
-*.pyc
-*.pyo
-__pycache__/
+# CPP binaries
 **/*.o
 **/*.web_o
 cppdb
 
-venv
+# NPM artifacts
 node_modules
 .vscode
 
-*.env
+# WASM Artifacts
+out

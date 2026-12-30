@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT_DIR="$(cd -- "${SCRIPT_DIR}/../.." && pwd -P)"
 
 # declaring the website directory root
-WEB_DIR="website"
+WEB_DIR="${ROOT_DIR}/website"
 
 # exits if something fails
 set -e

@@ -1,8 +1,28 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-CPP_DIR="ra-engine"
-WEB_DIR="website"
-OUT_DIR="${WEB_DIR}"/src/wasm
+# Declaring directories
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+ROOT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd -P)"
+CPP_DIR="${ROOT_DIR}/ra-engine"
+
+# determine if an arg was passed
+ARG="${1:-}"
+
+# if the arg is empty
+if [[ -z "${ARG}" ]]; then
+    OUT_DIR="${ROOT_DIR}/out/wasm"
+
+# if the user passed a complete path
+elif [[ "${ARG}" = /* ]]; then
+    OUT_DIR="${ROOT_DIR}/${ARG}"
+
+# if the user passed just a directory (no slashes)
+else 
+    OUT_DIR=${PWD}"/${ARG}"
+fi
+
+echo "saving build output to ${OUT_DIR}"
 mkdir -p "${OUT_DIR}"
 
 em++ "${CPP_DIR}"/*.cpp \
