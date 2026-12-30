@@ -30,10 +30,12 @@ jobs:
           cache: 'npm'
           cache-dependency-path: website/package-lock.json
 
+      # Installs Emscripten
       - name: Install Emscripten
-        uses: mymindstorm/setup-emsdk@v14
+        uses: emscripten-core/setup-emsdk@v15
         with:
-          version: latest
+          version: 7.0.0
+          actions-cache-folder: 'emsdk-cache'
 
       - name: Run build scripts
         run: bash scripts/build_app.sh

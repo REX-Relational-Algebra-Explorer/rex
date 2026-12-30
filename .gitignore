@@ -6,6 +6,3 @@ cppdb
 # NPM artifacts
 node_modules
 .vscode
-
-# WASM Artifacts
-out

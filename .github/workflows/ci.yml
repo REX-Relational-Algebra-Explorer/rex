@@ -31,9 +31,10 @@ jobs:
 
       # Installs Emscripten
       - name: Install Emscripten
-        uses: mymindstorm/setup-emsdk@v14
+        uses: emscripten-core/setup-emsdk@v15
         with:
-          version: 3.1.73
+          version: 7.0.0
+          actions-cache-folder: 'emsdk-cache'
 
       # Runs build scripts
       - name: Run build scripts

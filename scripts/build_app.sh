@@ -11,10 +11,9 @@ CPP_DIR="${ROOT_DIR}/ra-engine"
 ## 2. clean install
 ## 3. build bundle
 
-## Step 1 - build the wasm module and copy it into website/src/wasm
+## Step 1 - build the wasm module into website/src/wasm (the default)
 echo "building wasm"
-OUT_DIR_ARG="${WEB_DIR}/src/wasm"
-bash "${SCRIPT_DIR}/build_wasm.sh" ${OUT_DIR_ARG}
+bash "${SCRIPT_DIR}/build_wasm.sh"
 
 ## Step 2 - clean install dependencies
 
