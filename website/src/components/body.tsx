@@ -17,15 +17,16 @@ const retroBtn =
   "shadow-[calc(var(--shadow-offset)*1.25)_calc(var(--shadow-offset)*1.25)_0_var(--color-ink)] transition-[transform,box-shadow] duration-75 " +
   "hover:-translate-x-px hover:-translate-y-px hover:shadow-[calc(var(--shadow-offset)*1.5)_calc(var(--shadow-offset)*1.5)_0_var(--color-ink)] " +
   "active:translate-x-1 active:translate-y-1 active:shadow-none";
-const symbolKeys: { symbol: string; label: string }[] = [
+const symbolKeys: { symbol: string; label: string; icon?: React.ReactNode }[] = [
   { symbol: 'σ', label: 'select' },
   { symbol: 'π', label: 'project' },
   { symbol: 'ρ', label: 'rename' },
-  { symbol: 'δ', label: 'duplicate elimination' },
+  // { symbol: 'δ', label: 'duplicate elimination' }, // hidden from the panel for now
   { symbol: '⨯', label: 'cartesian product' },
   { symbol: '-', label: 'difference' },
   { symbol: '∪', label: 'union' },
-  { symbol: '∩', label: 'intersection' },
+  // Drawn as a flipped ∪: fonts often supply only one of ∪/∩, so the two would otherwise render in different styles
+  { symbol: '∩', label: 'intersection', icon: <span className="inline-block translate-y-[0.12em] -scale-y-100">∪</span> },
   { symbol: '⨝', label: 'join' },
   { symbol: '≤', label: 'less or equal' },
   { symbol: '≥', label: 'greater or equal' },
@@ -699,7 +700,7 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
                     Symbols:
                   </div>
                   <div className="flex-1 min-h-0 overflow-auto p-4 bg-panel-alt border-[length:var(--border-w)] border-ink shadow-[calc(var(--shadow-offset)*1.5)_calc(var(--shadow-offset)*1.5)_0_var(--color-header)] grid grid-cols-[repeat(3,minmax(0,5rem))] justify-center auto-rows-min gap-3">
-                    {symbolKeys.map(({ symbol, label }) => (
+                    {symbolKeys.map(({ symbol, label, icon }) => (
                       <button
                         key={label}
                         type="button"
@@ -709,7 +710,7 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
                         onClick={() => insertSymbol(symbol)}
                         className="h-12 bg-paper text-ink border-[length:var(--border-w)] border-ink rounded-theme font-body text-2xl font-bold shadow-[calc(var(--shadow-offset)*0.75)_calc(var(--shadow-offset)*0.75)_0_var(--color-ink)] cursor-pointer active:translate-x-0.5 active:translate-y-0.5 active:shadow-none hover:bg-button-accent hover:text-accent-fg"
                       >
-                        {symbol}
+                        {icon ?? symbol}
                       </button>
                     ))}
                   </div>
