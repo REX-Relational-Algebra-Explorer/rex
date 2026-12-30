@@ -3,10 +3,11 @@ FROM node:22-slim AS frontend-build
 
 WORKDIR /app
 
-COPY app/package*.json ./
+COPY website/package*.json ./
 
 RUN npm ci
 
-COPY app ./
+COPY website ./
 
 RUN npm run build
+
