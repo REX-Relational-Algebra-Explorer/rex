@@ -421,6 +421,98 @@ bool Engine::run_theta_join(ThetaJoinTableNode *node) {
     return true;
 }
 
+// Checks if the table has a row equal to the given one
+static bool has_row(const Table *tb, const std::vector<Record> &row) {
+    for (size_t i = 0; i < tb->columns[0].records.size(); i++) {
+        bool same = true;
+        for (size_t c = 0; c < tb->columns.size(); c++) {
+            if (tb->columns[c].records[i] != row[c]) {
+                same = false;
+                break;
+            }
+        }
+        if (same) return true;
+    }
+    return false;
+}
+
+bool Engine::run_set_op(SetOpTableNode *node) {
+    // Left
+    ERR(run_node(node->lhs.get()));
+    Table *lhs = anon;
+    if (lhs == NULL) {
+        return error("Got NULL lhs table for set op! This should never happen!");
+    }
+    // Right
+    if (!run_node(node->rhs.get())) {
+        free_anon(lhs);
+        return false;
+    }
+    Table *rhs = anon;
+    if (rhs == NULL) {
+        free_anon(lhs);
+        return error("Got NULL rhs table for set op! This should never happen!");
+    }
+
+    // Check that the columns match
+    bool matches = lhs->columns.size() == rhs->columns.size();
+    for (size_t i = 0; matches && i < lhs->columns.size(); i++) {
+        matches = lhs->columns[i].name == rhs->columns[i].name;
+    }
+    if (!matches) {
+        std::string ret = "Both tables need the same fields in the same order\nLeft fields:";
+        for (const auto &c : lhs->columns) {
+            ret += " " + c.name;
+        }
+        ret += "\nRight fields:";
+        for (const auto &c : rhs->columns) {
+            ret += " " + c.name;
+        }
+        free_anon(rhs);
+        free_anon(lhs);
+        return error(ret);
+    }
+
+    // Add the columns
+    Table *tb = new Table("");
+    for (auto &col : lhs->columns) {
+        tb->addCol(col.name);
+    }
+
+    // Add the rows from the left
+    size_t lhs_size = lhs->columns[0].records.size();
+    size_t rhs_size = rhs->columns[0].records.size();
+    for (size_t i = 0; i < lhs_size; i++) {
+        std::vector<Record> row = {};
+        for (auto &col : lhs->columns) {
+            row.push_back(col.records[i]);
+        }
+        if (node->setop_type == SetOpType::Intersect) {
+            if (!has_row(rhs, row)) continue;
+        } else if (node->setop_type == SetOpType::Difference) {
+            if (has_row(rhs, row)) continue;
+        }
+        // No duplicates
+        if (!has_row(tb, row)) tb->addRow(row);
+    }
+    // Add the rows from the right (only union needs them)
+    if (node->setop_type == SetOpType::Union) {
+        for (size_t i = 0; i < rhs_size; i++) {
+            std::vector<Record> row = {};
+            for (auto &col : rhs->columns) {
+                row.push_back(col.records[i]);
+            }
+            if (!has_row(tb, row)) tb->addRow(row);
+        }
+    }
+
+    // Return
+    free_anon(rhs);
+    free_anon(lhs);
+    anon = tb;
+    return true;
+}
+
 bool Engine::run_lit(BaseLitExprNode *node) {
     // Get the table
     if (!tables.contains(node->str)) {
@@ -448,6 +540,8 @@ bool Engine::run_node(ASTNode *node, bool tl) {
         ERR(run_nat_join((NatJoinTableNode *) node));
     } else if (node->type == ASTNodeType::ThetaJoinTable) {
         ERR(run_theta_join((ThetaJoinTableNode *) node));
+    } else if (node->type == ASTNodeType::SetOpTable) {
+        ERR(run_set_op((SetOpTableNode *) node));
     } else if (node->type == ASTNodeType::LiteralExpr) {
         ERR(run_lit((BaseLitExprNode *) node));
     } else {

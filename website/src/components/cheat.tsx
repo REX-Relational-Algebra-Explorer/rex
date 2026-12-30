@@ -10,8 +10,8 @@ const CheatSheet: React.FC<NavbarProps> = ({
         <h4 className="Cheat">
             <ul className="List1">
             <p>Cheat-Sheet: </p>
-            <li>\union -{'>'} "∨"</li>
-            <li>\intersect -{'>'} "∧"</li>
+            <li>\union -{'>'} "∪"</li>
+            <li>\intersect -{'>'} "∩"</li>
             <li>\select -{'>'} "σ"</li>
             <li>\project -{'>'} "π"</li>
             <li>\cart -{'>'} "⨯"</li>

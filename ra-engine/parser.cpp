@@ -260,7 +260,7 @@ Node Parser::parse_lower_table_expr(Tokens tokens) {
         return NODE<BaseLitExprNode>(this->eat(tokens).data);
     } else if (at.tt == TokenType::LParan) {
         this->eat(tokens);
-        Node ret = this->parse_table_expr(tokens);
+        Node ret = this->parse_tl_table_expr(tokens);
         ERR(ret);
         if (this->peek(tokens).tt != TokenType::RParan) {
             error("Expected ')'", this->peek(tokens));
@@ -303,10 +303,46 @@ Node Parser::parse_table_expr(Tokens tokens) {
     return ret;
 }
 
+Node Parser::parse_intersect_table_expr(Tokens tokens) {
+    // Parse ∩
+    Node ret = this->parse_table_expr(tokens);
+    ERR(ret);
+    while (this->peek(tokens).tt == TokenType::Intersect) {
+        this->eat(tokens);
+        // Parse rhs
+        Node rhs = this->parse_table_expr(tokens);
+        ERR(rhs);
+        ret = NODE<SetOpTableNode>(MOVE(ret), MOVE(rhs), SetOpType::Intersect);
+    }
+    return ret;
+}
+
+Node Parser::parse_tl_table_expr(Tokens tokens) {
+    // Parse ∪ and -
+    Node ret = this->parse_intersect_table_expr(tokens);
+    ERR(ret);
+    while (true) {
+        SetOpType setop;
+        if (this->peek(tokens).tt == TokenType::Union) {
+            setop = SetOpType::Union;
+        } else if (this->peek(tokens).tt == TokenType::Minus) {
+            setop = SetOpType::Difference;
+        } else {
+            return ret;
+        }
+        this->eat(tokens);
+        // Parse rhs
+        Node rhs = this->parse_intersect_table_expr(tokens);
+        ERR(rhs);
+        ret = NODE<SetOpTableNode>(MOVE(ret), MOVE(rhs), setop);
+    }
+    return ret;
+}
+
 Node Parser::parse(Tokens tokens) {
     // Top level parse
     errors.clear();
-    Node ret = this->parse_table_expr(tokens);
+    Node ret = this->parse_tl_table_expr(tokens);
     if (this->peek(tokens).tt != TokenType::End) {
         error("Expected end of line", this->peek(tokens));
     }

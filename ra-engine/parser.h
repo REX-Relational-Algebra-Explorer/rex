@@ -34,6 +34,12 @@ enum class BinopType {
     Or
 };
 
+enum class SetOpType {
+    Union,
+    Intersect,
+    Difference
+};
+
 enum class ASTNodeType {
     // Base type, don't use
     Invalid,
@@ -49,6 +55,8 @@ enum class ASTNodeType {
     NatJoinTable,
     // ThetaJoin(lhs: Table, cond: () -> Bool, rhs: Table): Table
     ThetaJoinTable,
+    // SetOp(lhs: Table, op: SetOpType, rhs: Table): Table
+    SetOpTable,
 
     // Joint exprs
     // Binop(lhs: Expr, op: BinopType, rhs: Expr): Expr
@@ -198,6 +206,31 @@ public:
     }
 };
 
+class SetOpTableNode : public ASTNode {
+    static constexpr const char *optable[] = {
+        "union", "intersect", "difference"
+    };
+public:
+    Node lhs;
+    Node rhs;
+    SetOpType setop_type;
+
+    SetOpTableNode(Node lhs, Node rhs, SetOpType setop_type) :
+        ASTNode(ASTNodeType::SetOpTable),
+        lhs(MOVE(lhs)),
+        rhs(MOVE(rhs)),
+        setop_type(setop_type)
+    {}
+
+    void print() override {
+        std::cout << "SetOpTableNode(";
+        lhs->print();
+        std::cout << " " << optable[int(setop_type)] << " ";
+        rhs->print();
+        std::cout << ")";
+    }
+};
+
 class BinopNode : public ASTNode {
     static constexpr const char *optable[] = {
         "?", ">", "<", "=", ">=", "<=", "!=",
@@ -290,8 +323,11 @@ public:
     // Table Expressions
     // Lower (selection, projection, product, etc...)
     Node parse_lower_table_expr(Tokens tokens);
-    // Higher (product)
+    // Higher (product, join)
     Node parse_table_expr(Tokens tokens);
+    // Set ops (intersect binds tighter than union and difference)
+    Node parse_intersect_table_expr(Tokens tokens);
+    Node parse_tl_table_expr(Tokens tokens);
 
     // Top Level Expression '(...)'
     Node parse_tl_expr(Tokens tokens);
