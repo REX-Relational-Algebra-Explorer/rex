@@ -38,8 +38,8 @@ jobs:
       # Runs build scripts
       - name: Run build scripts
         run: |
-          bash scripts/build_wasm.sh
-          bash scripts/build_frontend.sh
+          bash scripts/cicd/build_wasm.sh
+          bash scripts/cicd/build_frontend.sh
 
       # Saves the builds
       - name: Upload build outputs
