@@ -98,6 +98,10 @@ std::vector<Token> lex(const std::string &input, int &fail_index) {
             if (nexttok.data == "project") nexttok.tt = TokenType::Projection;
             if (nexttok.data == "product") nexttok.tt = TokenType::Product;
             if (nexttok.data == "join") nexttok.tt = TokenType::Join;
+            if (nexttok.data == "union") nexttok.tt = TokenType::Union;
+            if (nexttok.data == "intersect") nexttok.tt = TokenType::Intersect;
+            // Difference shares a token with minus, the parser tells them apart
+            if (nexttok.data == "difference") nexttok.tt = TokenType::Minus;
             ret.push_back(nexttok);
         } else if (isnum(next)) {
             // This intentionally doesn't handle negatives!
@@ -247,10 +251,10 @@ std::vector<Token> lex(const std::string &input, int &fail_index) {
         SINGLE_CHAR_LEX("⨯", TokenType::Product)
         SINGLE_CHAR_LEX("⋈", TokenType::Join)
         SINGLE_CHAR_LEX("⨝", TokenType::Join)
-        // TODO: Keywords for all of these
+        SINGLE_CHAR_LEX("∪", TokenType::Union)
+        SINGLE_CHAR_LEX("∩", TokenType::Intersect)
+        // TODO: Keyword for this
         //SINGLE_CHAR_LEX("ρ", TokenType::Rename)
-        //SINGLE_CHAR_LEX("∪", TokenType::Union)
-        //SINGLE_CHAR_LEX("∩", TokenType::Intersect)
         else if (iswhitespace(next)) {
             // Skip whitespace
             stream.eat();
