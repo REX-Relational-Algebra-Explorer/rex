@@ -5,8 +5,8 @@ set -e
 
 echo "building app"
 
-# moving to the app dir (where everything is)
-cd app
+# moving to the website dir (where the frontend is)
+cd website
 
 # clean installing dependencies
 echo "installing node dependencies"

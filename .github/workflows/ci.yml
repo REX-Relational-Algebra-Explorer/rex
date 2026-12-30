@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: website/package-lock.json
 
       # Installs Emscripten
       - name: Install Emscripten
@@ -47,5 +47,5 @@ jobs:
         with:
           name: build-output
           path: |
-            app/dist/
-            app/src/wasm/
+            website/dist/
+            website/src/wasm/
