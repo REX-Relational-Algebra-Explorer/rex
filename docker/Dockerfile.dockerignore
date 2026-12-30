@@ -1,0 +1,15 @@
+# Allowlist: only what docker/Dockerfile copies goes into the build context
+*
+!.emscripten-version
+!docker/nginx.conf
+!scripts/build_wasm.sh
+!ra-engine
+!website
+
+# Host build output; the image always builds its own
+website/node_modules
+website/dist
+website/src/wasm
+**/*.o
+**/*.web_o
+**/.env*.local

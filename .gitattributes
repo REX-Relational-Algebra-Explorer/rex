@@ -1,3 +1,2 @@
-scripts\start.sh text eol=lf
-scripts\server.sh text eol=lf
-app\build.sh text eol=lf
+# all bash scripts have lf endings instead of crlf endings
+*.sh text eol=lf

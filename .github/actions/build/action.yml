@@ -1,0 +1,30 @@
+name: Build REX
+description: Install the toolchain and build the website into website/dist. Shared by CI and CD.
+
+runs:
+  using: composite
+  steps:
+    - name: Read the pinned Emscripten version
+      id: emscripten
+      shell: bash
+      run: echo "version=$(tr -d '[:space:]' < .emscripten-version)" >> "$GITHUB_OUTPUT"
+
+    # MUST USE VERSION 24
+    - name: Install Node.js v24
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: 'npm'
+        cache-dependency-path: website/package-lock.json
+
+    # The default cache key includes the workflow name, so CI and CD wouldn't share it
+    - name: Install Emscripten
+      uses: emscripten-core/setup-emsdk@v15
+      with:
+        version: ${{ steps.emscripten.outputs.version }}
+        actions-cache-folder: 'emsdk-cache'
+        cache-key: emsdk-${{ steps.emscripten.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Run build scripts
+      shell: bash
+      run: bash scripts/build_app.sh
