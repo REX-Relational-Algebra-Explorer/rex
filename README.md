@@ -1,5 +1,34 @@
 # Relational Algebra Explorer (REX)
 
+```python
+def printRex():
+    print("""
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                  ____
+       ___                                      .-~. /_"-._
+      `-._~-.                                  / /_ "~o\\  :Y
+          \\  \\                                / : \\~x.  ` ')
+           ]  Y                              /  |  Y< ~-.__j
+          /   !                        _.--~T : l  l<  /.-~
+         /   /                 ____.--~ .   ` l /~\\ \\<|Y
+        /   /             .-~~"        /| .    ',-~\\ \\L|
+       /   /             /     .^   \\ Y~Y \\.^>/l_   "--'
+      /   Y           .-"(  .  l__  j_j l_/ /~_.-~    .
+     Y    l          /    \\  )    ~~~." / `/"~ / \\.__/l_
+     |     \\     _.-"      ~-{__     l  :  l._Z~-.___.--~
+     |      ~---~           /   ~~"---\\_  ' __[>
+     l  .                _.^   ___     _>-y~
+      \\  \\     .      .-~   .-~   ~>--"  /
+       \\  ~---"            /     ./  _.-'
+        "-.,_____.,_  _.--~\\     _.-~
+                    ~~     (   _}               REX!
+                           `. ~(
+                             )  \\\\
+                            /,`--'~\\--'~\\\\
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~""")
+```
+
+
 Purpose: REX is an education tool intended for the 4000-level Computer Science course 'Database Systems' at Rensselaer Polytechnic Institute. 
 Developed in the Rensselaer Community for Open Source (RCOS) by:
 - Konstantin Kuzmin (Professor)
