@@ -6,16 +6,21 @@ LD_FLAGS = $(CFLAGS)
 LD = $(CPP)
 WEB_LD = $(WEB_CPP)
 
-CPP_IN_FILES = $(shell find cpp-src/ -type f -iname '*.cpp')
+# Directories:
+CPP_DIR := ra-engine
+WEB_DIR := website
+OUT_DIR := $(WEB_DIR)/src/wasm
+
+# create the directory if it doesn't exist yet
+$(shell mkdir -p $(OUT_DIR))
+
+CPP_IN_FILES = $(shell find $(CPP_DIR)/ -type f -iname '*.cpp')
 OBJS = $(CPP_IN_FILES:.cpp=.o)
 WEB_OBJS = $(CPP_IN_FILES:.cpp=.web_o)
 
 all: build
 web: $(WEB_OBJS)
-	$(WEB_LD) $(WEB_OBJS) $(WEB_FLAGS) $(LD_FLAGS) -o rex.js
-	mkdir -p app/src/wasm/
-	mv rex.js app/src/wasm/
-	mv rex.wasm app/src/wasm/
+	$(WEB_LD) $(WEB_OBJS) $(WEB_FLAGS) $(LD_FLAGS) -o $(OUT_DIR)/rex.js
 build: $(OBJS)
 	$(LD) $(OBJS) $(LD_FLAGS) -g -o cppdb
 %.o: %.cpp
