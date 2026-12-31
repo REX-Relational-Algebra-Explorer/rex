@@ -59,6 +59,10 @@ interface PresetTable {
   rows: TableRow[];
 }
 
+interface StoredTable extends PresetTable {
+  rexSourcePreset?: unknown;
+}
+
 // Interfaces for query history items
 interface QueryHistoryItem {
   query: string;
@@ -103,7 +107,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 // Validate imported preset tables
-function isPresetTableArray(value: unknown): value is PresetTable[] {
+function isPresetTableArray(value: unknown): value is StoredTable[] {
   return Array.isArray(value) && value.every((table: unknown) =>
     isRecord(table) && typeof table.name === 'string' && Array.isArray(table.columns) &&
     table.columns.every((column: unknown) => typeof column === 'string') &&
@@ -163,6 +167,12 @@ const PRESET_TABLES: PresetTable[] = [
   }
 ];
 
+// Older imports may carry arbitrary extra fields. Ignore invalid metadata, not the table.
+function sourcePresetName(table?: StoredTable) {
+  if (!table || table.name === table.rexSourcePreset) return;
+  return PRESET_TABLES.find(preset => preset.name === table.rexSourcePreset)?.name;
+}
+
 interface TableData {
   name: string;
   columns: string[];
@@ -218,7 +228,7 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
   const [isTableOpen, setIsTableOpen] = useState<boolean>(false);
   const [selectedPreset, setSelectedPreset] = useState<string>('Courses');
   const [tableName, setTableName] = useState<string>('Courses');
-  const [importedTables, setImportedTables] = useState<PresetTable[]>(() =>
+  const [importedTables, setImportedTables] = useState<StoredTable[]>(() =>
     readStoredValue('rexImportedTables', isPresetTableArray) ?? []
   );
   const [selectedTables, setSelectedTables] = useState<string[]>(() =>
@@ -262,27 +272,15 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
     document.documentElement.setAttribute('data-theme', theme === 'classic' ? 'minimal' : theme === 'dark' ? 'minimal-dark' : 'retro');
   }, [theme]);
 
-  const allTables = (() => {
-    const tableMap: { [key: string]: PresetTable } = {};
-    
-    // Add all preset tables first
-    PRESET_TABLES.forEach((table: PresetTable) => {
-      tableMap[table.name] = table;
-    });
-    
-    // Override with imported tables (if they have the same name)
-    importedTables.forEach((table: PresetTable) => {
-      tableMap[table.name] = table;
-    });
-    // Convert map to array
-    const result: PresetTable[] = [];
-    for (const key in tableMap) {
-      if (tableMap.hasOwnProperty(key)) {
-        result.push(tableMap[key]);
-      }
-    }
-    return result;
-  })();
+  // A renamed override still replaces its original preset until the override is deleted.
+  const availablePresets = PRESET_TABLES.filter(preset =>
+    !importedTables.some(table => sourcePresetName(table) === preset.name)
+  );
+  const tableMap = new Map(availablePresets.map(table => [table.name, table]));
+  for (const { rexSourcePreset: _source, ...table } of importedTables) {
+    tableMap.set(table.name, table);
+  }
+  const allTables = Array.from(tableMap.values());
 
   const handleFileImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -303,6 +301,7 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
         // Add ids to rows if they don't have them
         const processedTables = imported.map(table => ({
           ...table,
+          rexSourcePreset: undefined,
           rows: table.rows.map((row, index) => ({
             ...row,
             id: row.id || index + 1,
@@ -310,6 +309,9 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
         }));
 
         setImportedTables(processedTables);
+        // Import replaces all overrides, including any renamed presets.
+        const names = new Set([...PRESET_TABLES, ...processedTables].map(table => table.name));
+        setSelectedTables(selected => selected.filter(name => names.has(name)));
         setIsImportMode(false);
         alert(`Successfully imported ${processedTables.length} table(s)`);
       } catch (error) {
@@ -486,55 +488,42 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
 
     setImportedTables((tables) => tables.filter((table) => table.name !== tableName));
 
-    const preset = PRESET_TABLES.find((table) => table.name === tableName);
+    const preset = availablePresets.find((table) => table.name === tableName);
     if (!preset) {
       setSelectedTables((tables) => tables.filter((name) => name !== tableName));
     }
 
     if (selectedPreset === tableName) {
-      const fallback = preset ?? PRESET_TABLES[0];
-      setTableName(fallback.name);
-      setColumns(fallback.columns);
-      setRows(fallback.rows);
-      setSelectedPreset(fallback.name);
-    }
-  };
-
-  const saveTableChanges = () => {
-    // If we're editing a custom table or a new table, we don't need to update presets
-    if (selectedPreset === 'custom') {
-      return;
-    }
-
-    // For preset tables, update the imported tables array
-    const tableIndex = importedTables.findIndex((t: PresetTable) => t.name === selectedPreset);
-    
-    if (tableIndex !== -1) {
-      // Update existing imported table
-      const updatedTables = [...importedTables];
-      updatedTables[tableIndex] = {
-        name: tableName,
-        columns: columns,
-        rows: rows
-      };
-      setImportedTables(updatedTables);
-    } else {
-      // Check if it's a preset table we're modifying
-      const isPresetTable = PRESET_TABLES.some((t: PresetTable) => t.name === selectedPreset);
-      if (isPresetTable) {
-        // Create a modified version in imported tables (don't modify the original preset)
-        const modifiedTable: PresetTable = {
-          name: tableName,
-          columns: columns,
-          rows: rows
-        };
-        setImportedTables([...importedTables, modifiedTable]);
-      }
+      setSelectedPreset(preset?.name ?? sourcePresetName(tableToDelete) ?? 'Courses');
     }
   };
 
   const handleCloseTableEditor = () => {
-    saveTableChanges();
+    if (selectedPreset === 'custom' || selectedPreset === 'new_table') {
+      setIsTableOpen(false);
+      return;
+    }
+
+    if (tableName !== selectedPreset) {
+      if (tableMap.has(tableName)) {
+        alert(`A table named "${tableName}" already exists.`);
+        return;
+      }
+      if (['custom', 'new_table', 'import'].includes(tableName)) {
+        alert(`The table name "${tableName}" is reserved.`);
+        return;
+      }
+      setSelectedTables(names => names.map(name => name === selectedPreset ? tableName : name));
+      setSelectedPreset(tableName);
+    }
+
+    const existing = importedTables.find(table => table.name === selectedPreset);
+    const preset = sourcePresetName(existing) ?? availablePresets.find(table => table.name === selectedPreset)?.name;
+    const updated = { ...existing, name: tableName, columns, rows, rexSourcePreset: preset === tableName ? undefined : preset };
+    setImportedTables(existing
+      ? importedTables.map(table => table === existing ? updated : table)
+      : [...importedTables, updated]
+    );
     setIsTableOpen(false);
   };
 
@@ -656,7 +645,12 @@ const Body: React.FC<BodyProps> = ({ replaceResult, addToHistory, showSymbols, s
           loadPreset('new_table');
           setIsTableOpen(true);
         }}
-        onEditTable={() => setIsTableOpen(true)}
+        onEditTable={() => {
+          const table = tableMap.get(selectedPreset) ??
+            importedTables.find(table => sourcePresetName(table) === selectedPreset) ?? allTables[0];
+          loadPreset(table.name);
+          setIsTableOpen(true);
+        }}
         onImportTables={() => loadPreset('import')}
         onExportTables={handleExportTables}
       />
